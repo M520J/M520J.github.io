@@ -1,0 +1,35 @@
+name: Import site files
+
+# 只在本文件自身被修改时运行一次，把网站文件（网页 + 图片）拉进仓库
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-site.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download site files
+        run: |
+          mkdir -p assets
+          curl -fsSL "https://aka.doubaocdn.com/s/e8gSnOml0T" -o index.html
+          curl -fsSL "https://aka.doubaocdn.com/s/WLkAF6Uo6d" -o assets/dish-1.jpg
+          curl -fsSL "https://aka.doubaocdn.com/s/WEvAbuRL2R" -o assets/dish-2.jpg
+          printf '' > .nojekyll
+          grep -q "我的美食小站" index.html
+          file assets/dish-1.jpg assets/dish-2.jpg
+
+      - name: Commit site files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html assets .nojekyll
+          git commit -m "Add site files" || echo "Nothing to commit"
+          git push
